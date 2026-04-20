@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scoreboard Control</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --green: #22c55e;
+      --orange: #f97316;
+      --line: rgba(255,255,255,0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.25);
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .row:last-child {
+      margin-bottom: 0;
+    }
+
+    .col {
+      flex: 1;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      height: 52px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: white;
+      border-radius: 14px;
+      padding: 0 14px;
+      font-size: 20px;
+      outline: none;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover {
+      opacity: 0.96;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-blue { background: var(--blue); }
+    .btn-red { background: var(--red); }
+    .btn-green { background: var(--green); }
+    .btn-orange { background: var(--orange); }
+    .btn-gray { background: #475569; }
+
+    .score-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .score-team {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 10px;
+      text-align: center;
+    }
+
+    .score-team .name {
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .score-team .num {
+      font-size: 46px;
+      font-weight: 800;
+    }
+
+    .score-sep {
+      font-size: 42px;
+      color: var(--muted);
+      font-weight: 800;
+      padding: 0 6px;
+    }
+
+    .big-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .big-actions button {
+      height: 64px;
+      font-size: 22px;
+    }
+
+    .footer-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .status {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    .preview {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      font-size: 18px;
+      color: #e2e8f0;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .big-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Управление табло</h1>
+    <div class="sub">
+      Открой <b>scoreboard.html</b> в отдельной вкладке или окне, потом здесь нажми «Открыть табло».
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Команды и время</h2>
+
+        <div class="row">
+          <div class="col">
+            <label for="teamA">Левая команда</label>
+            <input id="teamA" maxlength="3" value="FRA" />
+          </div>
+          <div class="col">
+            <label for="teamB">Правая команда</label>
+            <input id="teamB" maxlength="3" value="GER" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="time">Время</label>
+            <input id="time" value="45:00" />
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn-green" style="flex:1;" onclick="applyData()">Применить</button>
+          <button class="btn-orange" style="flex:1;" onclick="swapTeams()">Поменять местами</button>
+        </div>
+
+        <div class="preview" id="preview">
+          FRA 1-0 GER • 45:00
+        </div>
+
+        <div class="status" id="status">
+          Табло ещё не подключено.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Счёт</h2>
+
+        <div class="score-box">
+          <div class="score-team">
+            <div class="name" id="leftName">FRA</div>
+            <div class="num" id="leftScore">1</div>
+          </div>
+
+          <div class="score-sep">-</div>
+
+          <div class="score-team">
+            <div class="name" id="rightName">GER</div>
+            <div class="num" id="rightScore">0</div>
+          </div>
+        </div>
+
+        <div class="big-actions">
+          <button class="btn-blue" onclick="goalA()">+ Гол слева</button>
+          <button class="btn-red" onclick="goalB()">+ Гол справа</button>
+        </div>
+
+        <div class="big-actions" style="margin-top:12px;">
+          <button class="btn-gray" onclick="minusA()">-1 слева</button>
+          <button class="btn-gray" onclick="minusB()">-1 справа</button>
+        </div>
+
+        <div class="footer-actions">
+          <button class="btn-green" onclick="connectBoard()">Подключить табло</button>
+          <button class="btn-gray" onclick="resetScore()">Сброс счёта</button>
+          <button class="btn-gray" onclick="openBoard()">Открыть табло</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let scoreboardWindow = null;
+
+    const state = {
+      teamA: "FRA",
+      teamB: "GER",
+      scoreA: 1,
+      scoreB: 0,
+      time: "45:00"
+    };
+
+    function normalizeTeam(text) {
+      return (text || "")
+        .toUpperCase()
+        .replace(/[^A-ZА-ЯЁ]/gi, "")
+        .slice(0, 3) || "AAA";
+    }
+
+    function updateLocalUI() {
+      document.getElementById("leftName").textContent = state.teamA;
+      document.getElementById("rightName").textContent = state.teamB;
+      document.getElementById("leftScore").textContent = state.scoreA;
+      document.getElementById("rightScore").textContent = state.scoreB;
+      document.getElementById("preview").textContent =
+        `${state.teamA} ${state.scoreA}-${state.scoreB} ${state.teamB} • ${state.time}`;
+
+      document.getElementById("teamA").value = state.teamA;
+      document.getElementById("teamB").value = state.teamB;
+      document.getElementById("time").value = state.time;
+    }
+
+    function setStatus(text) {
+      document.getElementById("status").textContent = text;
+    }
+
+    function sendState() {
+      if (!scoreboardWindow || scoreboardWindow.closed) {
+        setStatus("Табло не найдено. Открой scoreboard.html и нажми «Открыть табло».");
+        return;
+      }
+
+      scoreboardWindow.postMessage({
+        type: "updateScoreboard",
+        payload: state
+      }, "*");
+
+      setStatus("Данные отправлены на табло.");
+    }
+
+    function connectBoard() {
+      if (scoreboardWindow && !scoreboardWindow.closed) {
+        sendState();
+        return;
+      }
+
+      setStatus("Если табло уже открыто отдельно, нажми «Открыть табло» или открой scoreboard.html вручную.");
+    }
+
+    function openBoard() {
+      scoreboardWindow = window.open("scoreboard.html", "scoreboardWindow");
+      if (scoreboardWindow) {
+        setStatus("Табло открыто. Подожди 1 секунду...");
+        setTimeout(() => {
+          sendState();
+        }, 1000);
+      } else {
+        setStatus("Браузер заблокировал открытие окна. Разреши pop-up.");
+      }
+    }
+
+    function applyData() {
+      state.teamA = normalizeTeam(document.getElementById("teamA").value);
+      state.teamB = normalizeTeam(document.getElementById("teamB").value);
+      state.time = document.getElementById("time").value.trim() || "00:00";
+      updateLocalUI();
+      sendState();
+    }
+
+    function swapTeams() {
+      state.teamA = normalizeTeam(document.getElementById("teamB").value);
+      state.teamB = normalizeTeam(document.getElementById("teamA").value);
+      [state.scoreA, state.scoreB] = [state.scoreB, state.scoreA];
+      updateLocalUI();
+      sendState();
+    }
+
+    function goalA() {
+      state.scoreA++;
+      updateLocalUI();
+      sendState();
+    }
+
+    function goalB() {
+      state.scoreB++;
+      updateLocalUI();
+      sendState();
+    }
+
+    function minusA() {
+      if (state.scoreA > 0) state.scoreA--;
+      updateLocalUI();
+      sendState();
+    }
+
+    function minusB() {
+      if (state.scoreB > 0) state.scoreB--;
+      updateLocalUI();
+      sendState();
+    }
+
+    function resetScore() {
+      state.scoreA = 0;
+      state.scoreB = 0;
+      updateLocalUI();
+      sendState();
+    }
+
+    updateLocalUI();
+  </script>
+</body>
+</html>
