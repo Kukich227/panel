@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Scoreboard</title>
+
+<style>
+body {
+  margin: 0;
+  background: transparent; /* чтобы видеть в браузере */
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+
+/* сцена */
+.scene {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+/* табло */
+.scoreboard {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+}
+
+/* основа */
+.board {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.5fr 1fr;
+  background: rgba(255,255,255,0.95);
+  border-radius: 25px;
+  overflow: hidden;
+  border: 2px solid #cfd4da;
+}
+
+/* блоки */
+.cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #153766;
+  font-weight: bold;
+  padding: 15px;
+}
+
+/* текст */
+.team {
+  font-size: 42px;
+}
+
+.score {
+  font-size: 46px;
+  transition: transform 0.3s ease;
+}
+
+.time {
+  font-size: 36px;
+}
+
+/* анимация */
+.score.animate {
+  transform: scale(1.2);
+}
+
+/* линии */
+.cell + .cell {
+  border-left: 2px solid #d5dbe1;
+}
+
+/* цветные полосы */
+.accent-left {
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  width: 300px;
+  height: 10px;
+  background: linear-gradient(90deg, #3b82f6, #22c55e);
+}
+
+.accent-right {
+  position: absolute;
+  bottom: 0;
+  right: 10px;
+  width: 300px;
+  height: 10px;
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+
+  <div class="scoreboard">
+    <div class="board">
+      <div class="cell team" id="teamA">FRA</div>
+      <div class="cell score" id="score">1-0</div>
+      <div class="cell team" id="teamB">GER</div>
+      <div class="cell time" id="time">45:00</div>
+    </div>
+
+    <div class="accent-left"></div>
+    <div class="accent-right"></div>
+  </div>
+
+</div>
+
+<script>
+let state = {
+  teamA: "FRA",
+  teamB: "GER",
+  scoreA: 1,
+  scoreB: 0,
+  time: "45:00"
+};
+
+const teamAEl = document.getElementById("teamA");
+const teamBEl = document.getElementById("teamB");
+const scoreEl = document.getElementById("score");
+const timeEl = document.getElementById("time");
+
+/* обновление */
+function render() {
+  teamAEl.textContent = state.teamA;
+  teamBEl.textContent = state.teamB;
+  scoreEl.textContent = state.scoreA + "-" + state.scoreB;
+  timeEl.textContent = state.time;
+}
+
+/* анимация */
+function animate() {
+  scoreEl.classList.add("animate");
+  setTimeout(() => scoreEl.classList.remove("animate"), 300);
+}
+
+/* функции */
+function goalA() {
+  state.scoreA++;
+  render();
+  animate();
+}
+
+function goalB() {
+  state.scoreB++;
+  render();
+  animate();
+}
+
+function setData(data) {
+  state.teamA = data.teamA || state.teamA;
+  state.teamB = data.teamB || state.teamB;
+  state.scoreA = data.scoreA ?? state.scoreA;
+  state.scoreB = data.scoreB ?? state.scoreB;
+  state.time = data.time || state.time;
+
+  render();
+  animate();
+}
+
+/* связь с control.html */
+window.addEventListener("message", (e) => {
+  if (!e.data) return;
+
+  if (e.data.type === "update") {
+    setData(e.data.payload);
+  }
+
+  if (e.data.type === "goalA") goalA();
+  if (e.data.type === "goalB") goalB();
+});
+
+/* старт */
+render();
+
+/* для теста в консоли:
+goalA()
+goalB()
+setData({teamA:"BRA", teamB:"ARG", scoreA:2, scoreB:1, time:"67:00"})
+*/
+</script>
+
+</body>
+</html>
